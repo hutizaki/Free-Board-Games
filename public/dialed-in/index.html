@@ -93,7 +93,7 @@ h1 span { color: var(--amber); }
 .poles span:last-child::after { content: " ▶"; color: var(--amber); }
 
 .board { display: grid; gap: 12px; justify-items: center; }
-#dial { width: 100%; max-width: 560px; aspect-ratio: 240 / 134; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; overflow: visible; }
+#dial { width: 100%; aspect-ratio: 240 / 134; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; overflow: visible; }
 #dial.grab { cursor: grab; }
 #dial:focus { outline: none; }   /* a click focuses the slider; only keyboard focus gets a ring */
 #dial:focus-visible { outline: 3px solid var(--amber); outline-offset: 6px; border-radius: 12px; }
@@ -102,7 +102,8 @@ h1 span { color: var(--amber); }
 #cover.open { transform: translateY(-230px); transition: transform .5s cubic-bezier(.7,0,.2,1); }
 
 /* Throw-to-spin: the wheel rocks gently and a hint floats over it until someone grabs it. */
-.dial-wrap { position: relative; width: 100%; max-width: 560px; }
+.dial-wrap { width: 100%; max-width: 720px; }
+.dial-box { position: relative; width: 100%; }
 #disc { will-change: transform; }
 #discIdle.idle { animation: discIdle 3.6s ease-in-out infinite; }
 @keyframes discIdle { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
@@ -192,6 +193,98 @@ details { color: var(--muted); }
 details summary { cursor: pointer; color: var(--text); font-weight: 600; }
 details ol { padding-left: 20px; }
 
+
+/* Table distance. The game is played by a group sitting a metre or two from one laptop, so every
+   size below is set for the person across the table, not the one at the keyboard. The rem itself
+   grows with the window (16px on a phone, ~19px on a 1440 laptop, 24px on a big screen), and the
+   things people read mid-round (poles, status, scores, the award chip) grow faster again with vw.
+   These numbers are design choices tuned by eye at 1280x800 and 1440x900, not platform specs; the
+   floors (16px text, 44px targets) are the only hard limits. */
+html { font-size: clamp(16px, calc(6px + .9vw), 24px); }
+body { font-size: 1rem; }
+main { gap: clamp(14px, 1.6vw, 24px); }
+h1 { font-size: clamp(2rem, 3vw, 3.4rem); }
+.icon-btn { width: clamp(48px, 4.2vw, 64px); height: clamp(48px, 4.2vw, 64px); }
+.icon-btn svg { width: 45%; height: 45%; }
+.scores { order: 3; flex-basis: 100%; gap: clamp(10px, 1.2vw, 18px); }
+.score { padding: clamp(8px, 1vw, 14px) clamp(12px, 1.4vw, 20px); border-radius: 14px; }
+.score .name { font-size: clamp(.8rem, 1.1vw, 1.1rem); }
+.glyph { width: .8em; height: .8em; }
+.score b { font-size: clamp(2.2rem, 4.4vw, 4.8rem); }
+.score b em { font-size: .45em; }
+.pips i { height: clamp(6px, .8vw, 12px); }
+.console { padding: clamp(16px, 2vw, 32px); gap: clamp(14px, 1.6vw, 24px); border-radius: 24px; }
+.lamp { width: .9rem; height: .9rem; margin-top: .55em; }
+.status { font-size: clamp(1.5rem, 2.6vw, 3rem); }
+.sub { font-size: clamp(1rem, 1.3vw, 1.35rem); }
+.timer { font-size: clamp(1.5rem, 2.8vw, 3rem); padding: 2px .4em; border-radius: 10px; }
+.poles { width: 100%; font-size: clamp(1.4rem, 3.4vw, 3.8rem); }
+.zone-key { font-size: clamp(.85rem, 1vw, 1.1rem); }
+.zone-key span::before { width: .8em; height: .8em; }
+.ctl { gap: clamp(14px, 1.6vw, 26px); }
+.knob { width: clamp(88px, 8.5vw, 148px); height: clamp(88px, 8.5vw, 148px); }
+.knob-cap { width: 70%; height: 70%; }
+.knob-cap i { top: 7%; width: 5%; height: 24%; margin-left: -2.5%; }
+.spin-btn { min-width: clamp(112px, 9vw, 170px); }
+button { font-size: clamp(1.05rem, 1.5vw, 1.6rem); min-height: clamp(52px, 6.5vh, 84px); padding: .5em 1.1em; border-radius: 14px; }
+button.small { font-size: clamp(.95rem, 1.1vw, 1.15rem); min-height: 48px; }
+.icon-btn { min-height: 0; padding: 0; }
+.actions button { flex: 1 1 auto; }
+label { font-size: clamp(.8rem, 1vw, 1rem); }
+input[type=text], select { font-size: clamp(1.1rem, 1.4vw, 1.5rem); min-height: clamp(52px, 6vh, 72px); padding: .35em .6em; border-radius: 10px; }
+.team-card legend { font-size: clamp(1.1rem, 1.6vw, 1.7rem); }
+.grid2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.result { padding: clamp(12px, 1.4vw, 22px) clamp(16px, 1.8vw, 28px); }
+.result strong { font-size: clamp(1.8rem, 3.4vw, 3.6rem); line-height: 1.05; }
+.result span { font-size: clamp(1rem, 1.3vw, 1.35rem); }
+.chip { padding: .3em .7em .25em; border-radius: 18px; }
+.chip b { font-size: clamp(2.7rem, 6vw, 6.5rem); }
+.chip small { font-size: clamp(.72rem, 1vw, 1.1rem); }
+.winner { font-size: clamp(2.6rem, 8vw, 8rem); }
+table.recap { font-size: clamp(.95rem, 1.2vw, 1.25rem); }
+.recap td.pts { font-size: clamp(1.2rem, 2vw, 2rem); }
+/* The hint scales with the dial, not the window: it sits on the disc and must stay inside it. */
+.dial-box { container-type: inline-size; }
+.spin-hint { font-size: clamp(1.05rem, 3.6cqi, 2.6rem); padding: .4em .9em .5em; border-radius: .7em; }
+.spin-hint svg { width: 5em; height: 1.85em; }
+
+/* Narrow (phones, portrait): one column. The side panel dissolves so the status reads above the
+   dial and the controls sit under it, in the order a turn happens. */
+.side { display: contents; }
+.head { order: -1; }
+
+/* Laptop on a table: the round fills the screen. Dial on the left as big as the height allows,
+   a panel on the right with the status, the knob and full-width buttons, the scores across the
+   top bar where the whole table can see them. A centred 680px column was rejected: on a 1440
+   screen it left the dial a quarter of the glass. */
+@media (min-width: 960px) and (orientation: landscape) {
+  body { padding-block: clamp(10px, 1.6vh, 20px); min-height: 100dvh; }
+  main { max-width: none; min-height: calc(100dvh - 2 * clamp(10px, 1.6vh, 20px)); grid-template-rows: auto 1fr; }
+  .bar { flex-wrap: nowrap; gap: clamp(16px, 2vw, 32px); }
+  .scores { order: 0; flex: 1 1 auto; max-width: 980px; margin-inline: auto; }
+  /* While a round is on, the page is exactly one screen tall and the dial takes whatever height
+     is left after the bar, the poles and the key: no scrolling to find the knob, whatever the
+     window. An estimate of that chrome in px was tried first and overflowed by the height of the
+     site's "All games" link, which the stand-alone page does not have; measuring it with flex and
+     a size container cannot drift that way. Setup and the recap still scroll, being long lists. */
+  main:has(> #gameView:not([hidden])) { display: flex; flex-direction: column; height: calc(100dvh - 2 * clamp(10px, 1.6vh, 20px)); min-height: 0; }
+  #gameView { flex: 1 1 0; min-height: 0; grid-template-columns: minmax(0, 1fr) clamp(320px, 29vw, 480px); grid-template-rows: minmax(0, 1fr); }
+  .board { display: flex; flex-direction: column; align-items: center; min-height: 0; height: 100%; gap: clamp(8px, 1.2vh, 16px); }
+  .dial-wrap { flex: 1 1 0; min-height: 0; max-width: none; container-type: size; display: grid; place-items: center; }
+  .dial-box { width: min(100cqw, 100cqh * 240 / 134); }
+  #dial { max-width: none; }
+  /* The rules live on the setup screen; mid-round they would cost the dial a line of height. */
+  main:has(> #gameView:not([hidden])) > details { display: none; }
+  .poles { line-height: 1; }
+  .side { display: flex; flex-direction: column; justify-content: center; gap: clamp(16px, 2.4vh, 32px); min-width: 0; align-self: stretch; }
+  .head { order: 0; }
+  .side .actions { flex-direction: column; }
+  .side .actions button { width: 100%; }
+  .side .ctl { justify-content: space-between; flex-wrap: nowrap; }
+  .side .spin-btn { min-width: 0; flex: 1; }
+  #setupView, #overView { width: min(100%, 1180px); justify-self: center; align-self: start; }
+}
+
 @media (max-width: 480px) {
   h1 { font-size: 1.9rem; } .poles { font-size: 1.05rem; } .console { padding: 16px; } .status { font-size: 1.3rem; }
   .knob { width: 80px; height: 80px; } .knob-cap { width: 56px; height: 56px; } .spin-btn { min-width: 0; }
@@ -206,15 +299,15 @@ details ol { padding-left: 20px; }
   <a class="home-link" href="../">&larr; All games</a>
   <div class="bar">
     <h1>Dialed <span>In</span></h1>
+    <div class="scores" id="scores"></div>
     <div class="tools">
+      <button class="icon-btn" id="fullBtn" type="button" aria-pressed="false" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="fullIco" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on"></button>
       <button class="icon-btn" id="cardsBtn" type="button" aria-label="Cards">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>
       </button>
     </div>
   </div>
-
-  <div class="scores" id="scores"></div>
 
   <!-- Setup -->
   <section class="console" id="setupView">
@@ -242,14 +335,9 @@ details ol { padding-left: 20px; }
 
   <!-- Play -->
   <section class="console" id="gameView" hidden>
-    <div class="head">
-      <span class="lamp" id="lamp"></span>
-      <div aria-live="polite"><p class="status" id="status"></p><p class="sub" id="sub"></p></div>
-      <span class="timer" id="timerOut" hidden></span>
-    </div>
     <div class="board">
-      <div class="poles" style="width:100%"><span id="left"></span><span id="right"></span></div>
-      <div class="dial-wrap">
+      <div class="poles"><span id="left"></span><span id="right"></span></div>
+      <div class="dial-wrap"><div class="dial-box">
       <svg id="dial" viewBox="-120 -120 240 134" role="slider" aria-label="Guess line" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
         <defs>
           <clipPath id="face"><path d="M-100 0A100 100 0 0 1 100 0Z"/></clipPath>
@@ -293,17 +381,24 @@ details ol { padding-left: 20px; }
       <div class="spin-hint" id="spinHint" hidden aria-hidden="true">
         <svg class="hint-arrow" viewBox="0 0 120 44"><path d="M12 38 Q60 -4 104 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><polygon points="112,38 96,36 106,22" fill="currentColor"/></svg>
         <span id="spinHintText">Rotate to spin</span>
+      </div></div>
       </div>
-      </div>
-      <div class="ctl" id="ctl">
+      <div class="zone-key" id="key"><span style="--c:var(--z4)">4 pts</span><span style="--c:var(--z3)">3 pts</span><span style="--c:var(--z2)">2 pts</span></div>
+    </div>
+    <div class="side">
+    <div class="head">
+      <span class="lamp" id="lamp"></span>
+      <div aria-live="polite"><p class="status" id="status"></p><p class="sub" id="sub"></p></div>
+      <span class="timer" id="timerOut" hidden></span>
+    </div>
+    <div class="ctl" id="ctl">
         <button class="spin-btn" id="ccw" type="button">↺ Spin</button>
         <div class="knob" id="knob" aria-hidden="true"><div class="knob-cap" id="knobCap"><i></i></div></div>
         <button class="spin-btn" id="cw" type="button">Spin ↻</button>
       </div>
-      <div class="zone-key" id="key"><span style="--c:var(--z4)">4 pts</span><span style="--c:var(--z3)">3 pts</span><span style="--c:var(--z2)">2 pts</span></div>
-    </div>
-    <div id="extra"></div>
-    <div class="actions" id="actions"></div>
+      <div id="extra"></div>
+      <div class="actions" id="actions"></div>
+      </div>
   </section>
 
   <!-- Game over -->
@@ -639,6 +734,24 @@ function renderSoundBtn() {
   b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on ? '<path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;
 }
 $("soundBtn").addEventListener("click", () => { Sound.setMuted(!CFG.muted); renderSoundBtn(); Sound.press(); });
+/* Full screen: a laptop in the middle of a table should be all dial. Hidden where the page cannot
+   go full screen (an iframe without permission, some embedded web views) rather than shown dead. */
+const fullBtn = $("fullBtn");
+const FULL_ON = "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", FULL_OFF = "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5";
+function renderFullBtn() {
+  const on = !!document.fullscreenElement;
+  fullBtn.setAttribute("aria-pressed", on); fullBtn.setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
+  $("fullIco").setAttribute("d", on ? FULL_OFF : FULL_ON);
+}
+if (!document.fullscreenEnabled) fullBtn.hidden = true;
+fullBtn.addEventListener("click", () => {
+  Sound.press();
+  const req = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  // A refusal (no user activation, a permissions policy) leaves the page exactly as it was, and
+  // fullscreenchange never fires, so the button already shows the truth: nothing to undo or report.
+  req.catch(() => {});
+});
+document.addEventListener("fullscreenchange", renderFullBtn);
 
 /* ---------- Game state ---------- */
 let S;
