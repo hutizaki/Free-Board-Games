@@ -1,5 +1,5 @@
 {
-  "name": "board-game-score-calculator",
+  "name": "free-board-games",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist --dotfiles"
+    "deploy": "gh-pages -d dist --dotfiles",
+    "mac": "bash mac/build.sh --open"
   },
   "dependencies": {
     "framer-motion": "^12.23.26",

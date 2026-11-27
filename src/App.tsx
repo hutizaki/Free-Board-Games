@@ -12,7 +12,7 @@ const NERTZ = lazy(() => import('./components/OddOneOut/NERTZ/NERTZ'))
 const Taboo = lazy(() => import('./components/Taboo/Taboo'))
 
 function App() {
-  const basename = import.meta.env.MODE === 'production' ? '/Board-Games' : '';
+  const basename = import.meta.env.MODE === 'production' ? '/Free-Board-Games' : '';
 
   return (
     <BrowserRouter basename={basename}>

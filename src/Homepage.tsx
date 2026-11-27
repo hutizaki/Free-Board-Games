@@ -4,6 +4,7 @@ import ScrabbleLogo from './assets/Scrabble_2022.svg?react'
 import OddOneOutLogo from './assets/OddOneOut.png'
 import NertzLogo from './assets/Nertz/nertzApp.png'
 import TabooLogo from './assets/Taboo/tabooFullLogo.webp'
+import DialedInLogo from './assets/DialedIn.svg'
 
 interface Game {
   id: number
@@ -11,11 +12,15 @@ interface Game {
   image?: string
   svg?: React.ComponentType<React.SVGProps<SVGSVGElement>>
   route?: string
+  // A game that ships as its own static page in public/ (outside the router),
+  // relative to the site's base path.
+  href?: string
 }
 
 const games: Game[] = [
   { id: 1, name: 'Odd One Out', image: OddOneOutLogo, route: '/odd-one-out' },
-  { id: 4, name: 'Taboo', image: TabooLogo, route: '/taboo' }
+  { id: 4, name: 'Taboo', image: TabooLogo, route: '/taboo' },
+  { id: 5, name: 'Dialed In', image: DialedInLogo, href: 'dialed-in/index.html' }
 ]
 
 const scoreKeepers: Game[] = [
@@ -31,6 +36,8 @@ function Homepage() {
     // Navigate to the game's route when clicked
     if (game.route) {
       navigate(game.route)
+    } else if (game.href) {
+      window.location.assign(import.meta.env.BASE_URL + game.href)
     }
   }
 

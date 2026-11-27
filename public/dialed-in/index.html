@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1410">
+<style>
+  /* Standalone page reset: keep content clear of the notch and home indicator. */
+  :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body { margin: 0; }
+  .home-link { color: #b9a68c; font: 600 .9rem "IBM Plex Sans", system-ui, sans-serif; text-decoration: none; justify-self: start; }
+  .home-link:hover { color: #f4ead9; }
+  .home-link:focus-visible { outline: 3px solid #ffb547; outline-offset: 2px; border-radius: 4px; }
+</style>
+<title>Dialed In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+/* Layout: a walnut radio cabinet. The half-moon dial behind a brass bezel is the one bold thing; everything around it is quiet. Single dark look on purpose: a set lit at night. */
+:root {
+  --cabinet: #1a1410;
+  --wood-a: #2b1f16; --wood-b: #23190f;
+  --panel: #2a211a; --panel-2: #33281f; --edge: #4a3a2c;
+  --glass: #f3d9a4; --glass-ink: #3a2a17;
+  --amber: #ffb547;
+  --needle: #d8342c;
+  --text: #f4ead9; --muted: #b9a68c;
+  --z4: #2f7d6d; --z3: #5aa38f; --z2: #9cc7b4;
+  --team0: #ffb547; --team1: #7fd0b9;
+  --f-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* .console and .ctl set display; hidden must still win */
+body {
+  background:
+    radial-gradient(120% 70% at 50% -10%, #3a2a1c 0%, transparent 60%),
+    repeating-linear-gradient(92deg, var(--wood-a) 0 7px, var(--wood-b) 7px 9px, var(--wood-a) 9px 23px, #281c13 23px 24px),
+    var(--cabinet);
+  background-attachment: fixed;
+  color: var(--text); font-family: var(--f-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+  min-height: 100%;
+}
+main { max-width: 680px; margin: 0 auto; display: grid; gap: 18px; }
+
+/* Top bar */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+h1 { font-family: var(--f-display); font-weight: 900; font-size: 2.4rem; letter-spacing: .05em; text-transform: uppercase; margin: 0; line-height: 1; text-shadow: 0 2px 0 #000, 0 0 18px #ffb54733; }
+h1 span { color: var(--amber); }
+.tools { display: flex; gap: 8px; }
+.icon-btn { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; }
+.icon-btn svg { width: 20px; height: 20px; }
+.scores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.score { background: linear-gradient(#2e241c, #241b14); border: 1px solid var(--edge); border-radius: 12px; padding: 8px 12px 10px; display: grid; gap: 2px; min-width: 0; position: relative; }
+.score.active { border-color: var(--tc); box-shadow: 0 0 0 1px var(--tc) inset, 0 0 22px -6px var(--tc); }
+.score .name { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; min-width: 0; }
+.score .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.glyph { width: 10px; height: 10px; flex: none; background: var(--tc); }
+.t0 { --tc: var(--team0); } .t1 { --tc: var(--team1); }
+.t0 .glyph { border-radius: 50%; } .t1 .glyph { border-radius: 2px; }
+.score b { font-family: var(--f-display); font-weight: 800; font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; display: inline-block; transform-origin: left center; }
+.score b em { font-style: normal; color: var(--muted); font-size: 1rem; }
+.pips { display: flex; gap: 3px; }
+.pips i { flex: 1; height: 6px; border-radius: 2px; background: #3d3026; }
+.pips i.on { background: var(--tc); box-shadow: 0 0 6px var(--tc); }
+.score b.bump { animation: bump .34s cubic-bezier(.3,1.6,.5,1); }
+@keyframes bump { 40% { transform: scale(1.35); color: var(--tc); } }
+.giver { color: var(--muted); font-size: .78rem; }
+
+/* The console */
+.console { background: linear-gradient(#30261d, #261d16); border: 1px solid var(--edge); border-radius: 20px; padding: 22px; display: grid; gap: 16px; box-shadow: 0 24px 50px #000a, inset 0 1px 0 #ffffff12; }
+.head { display: flex; gap: 12px; align-items: start; }
+.head > div { flex: 1; min-width: 0; }
+.lamp { flex: none; width: 14px; height: 14px; border-radius: 50%; margin-top: 8px; background: #4a2a1a; box-shadow: inset 0 1px 2px #000; transition: background .3s, box-shadow .3s; }
+.lamp.on { background: var(--amber); box-shadow: 0 0 10px var(--amber), 0 0 2px #fff inset; }
+.lamp.hot { background: #fff1d1; box-shadow: 0 0 16px var(--amber), 0 0 30px #ffb54788; }
+.status { font-family: var(--f-display); font-weight: 600; font-size: 1.55rem; letter-spacing: .03em; text-wrap: balance; margin: 0; line-height: 1.2; }
+.status .who { color: var(--tc, var(--amber)); }
+.sub { color: var(--muted); margin: 4px 0 0; }
+.timer { flex: none; font: 600 1.4rem var(--f-mono); font-variant-numeric: tabular-nums; color: var(--amber); background: #120e0a; border: 1px solid var(--edge); border-radius: 8px; padding: 2px 10px; text-shadow: 0 0 8px #ffb54788; }
+.timer.low { color: #ff6b5e; text-shadow: 0 0 8px #ff6b5e99; animation: pulse 1s steps(2) infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
+
+.poles { display: flex; justify-content: space-between; gap: 12px; font-family: var(--f-display); font-weight: 800; font-size: 1.45rem; text-transform: uppercase; letter-spacing: .04em; line-height: 1.1; }
+.poles span { min-width: 0; max-width: 48%; overflow-wrap: anywhere; }
+.poles span:last-child { text-align: right; }
+.poles span:first-child::before { content: "◀ "; color: var(--amber); }
+.poles span:last-child::after { content: " ▶"; color: var(--amber); }
+
+.board { display: grid; gap: 12px; justify-items: center; }
+#dial { width: 100%; max-width: 560px; aspect-ratio: 240 / 134; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; overflow: visible; }
+#dial.grab { cursor: grab; }
+#dial:focus { outline: none; }   /* a click focuses the slider; only keyboard focus gets a ring */
+#dial:focus-visible { outline: 3px solid var(--amber); outline-offset: 6px; border-radius: 12px; }
+/* Opening animates; closing is instant, so nobody glimpses the target while the shutter slides down. */
+#cover { transition: none; }
+#cover.open { transform: translateY(-230px); transition: transform .5s cubic-bezier(.7,0,.2,1); }
+
+/* Throw-to-spin: the wheel rocks gently and a hint floats over it until someone grabs it. */
+.dial-wrap { position: relative; width: 100%; max-width: 560px; }
+#disc { will-change: transform; }
+#discIdle.idle { animation: discIdle 3.6s ease-in-out infinite; }
+@keyframes discIdle { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.spin-hint { position: absolute; left: 50%; top: 26%; transform: translateX(-50%); display: grid; justify-items: center; gap: 0; pointer-events: none; padding: 8px 16px 10px; border-radius: 14px; background: #120e0ad9; border: 1px solid var(--edge); box-shadow: 0 8px 20px #0008; color: var(--amber); font: 800 1.15rem var(--f-display); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; animation: hintFloat 3.2s ease-in-out infinite; }
+.spin-hint svg { width: 92px; height: 34px; overflow: visible; transform-origin: 50% 150%; animation: hintSway 2.4s ease-in-out infinite; }
+.spin-hint.weak { color: #ff8f84; animation: hintShake .45s ease-in-out 1, hintFloat 3.2s ease-in-out .45s infinite; }
+@keyframes hintFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes hintSway { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+@keyframes hintShake { 20% { translate: -7px 0; } 40% { translate: 7px 0; } 60% { translate: -4px 0; } 80% { translate: 3px 0; } }
+@media (prefers-reduced-motion: reduce) { #discIdle.idle, .spin-hint, .spin-hint svg, .spin-hint.weak { animation: none; } }
+
+/* Controls: two spin buttons around a knob that turns the line one-to-one */
+.ctl { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.knob { width: 92px; height: 92px; border-radius: 50%; background: repeating-conic-gradient(#4f3f31 0 5deg, #2a2019 5deg 10deg); box-shadow: 0 8px 16px #000a, inset 0 0 0 3px #120e0a; display: grid; place-items: center; touch-action: none; cursor: grab; flex: none; }
+.knob:active { cursor: grabbing; }
+.knob-cap { width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #7a6752, #3a2e24 55%, #241b14); position: relative; box-shadow: inset 0 2px 3px #ffffff26, 0 3px 6px #000c; }
+.knob-cap i { position: absolute; left: 50%; top: 5px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--needle); box-shadow: 0 0 6px #d8342c88; }
+.spin-btn { min-width: 112px; user-select: none; -webkit-user-select: none; }
+.zone-key { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; color: var(--muted); font-size: .78rem; font-family: var(--f-mono); }
+.zone-key span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+
+/* Buttons and fields */
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+button { font: 600 1rem var(--f-body); border-radius: 10px; padding: 12px 18px; border: 1px solid var(--edge); background: linear-gradient(#41332775, #2f241b), #3a2d22; color: var(--text); cursor: pointer; touch-action: manipulation; box-shadow: 0 2px 0 #0008, inset 0 1px 0 #ffffff14; }
+button:hover { background: #46372a; }
+button:active { transform: translateY(1px); box-shadow: 0 1px 0 #0008; }
+button.primary { background: linear-gradient(#ffc56a, #f2a432); color: #2a1a05; border-color: #c98a2a; box-shadow: 0 2px 0 #7a4f12, inset 0 1px 0 #fff6; }
+button.primary:hover { background: #ffc46b; }
+button.danger { color: #ffb4ab; }
+button.small { padding: 8px 12px; font-size: .88rem; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .knob:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+button[disabled] { opacity: .45; cursor: not-allowed; }
+label { display: grid; gap: 6px; font-size: .78rem; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; min-width: 0; }
+input[type=text], select, textarea { font: 1rem var(--f-body); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--edge); background: #15100c; color: var(--text); text-transform: none; letter-spacing: 0; width: 100%; min-width: 0; }
+textarea { font-family: var(--f-mono); font-size: .9rem; resize: vertical; }
+.grid2 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.err { color: #ff8f84; margin: 0; }
+.note { color: var(--muted); margin: 0; font-size: .9rem; }
+
+/* Setup */
+.team-card { border: 1px solid var(--edge); border-radius: 12px; padding: 12px; display: grid; gap: 10px; margin: 0; background: #1f1812; min-width: 0; }
+.team-card legend { display: flex; align-items: center; gap: 8px; padding: 0 6px; font-family: var(--f-display); font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--tc); }
+.deck-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #1f1812; border: 1px solid var(--edge); border-radius: 12px; padding: 10px 12px; }
+.deck-line span { color: var(--muted); }
+.deck-line b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Result, recap */
+.result { background: #15100c; border: 1px solid var(--edge); border-radius: 12px; padding: 12px 16px; display: grid; gap: 2px; animation: rise .3s ease-out; }
+.result strong { font-family: var(--f-display); font-size: 1.6rem; letter-spacing: .03em; }
+.result span { color: var(--muted); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.winner { font-family: var(--f-display); font-weight: 900; font-size: clamp(2rem, 7vw, 3.2rem); text-transform: uppercase; letter-spacing: .04em; line-height: 1; margin: 0; color: var(--tc, var(--text)); text-shadow: 0 0 24px color-mix(in srgb, var(--tc, #fff) 40%, transparent); animation: stamp .5s cubic-bezier(.3,1.5,.5,1); }
+@keyframes stamp { from { transform: scale(1.6); opacity: 0; } }
+.recap-wrap { overflow-x: auto; }
+table.recap { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.recap th { text-align: left; color: var(--muted); font: 600 .72rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; padding: 6px 8px; border-bottom: 1px solid var(--edge); }
+.recap td { padding: 8px; border-bottom: 1px solid #3a2e24; vertical-align: top; }
+.recap td.pts { font-family: var(--f-display); font-weight: 800; font-size: 1.2rem; text-align: right; font-variant-numeric: tabular-nums; }
+.recap .card-txt { color: var(--muted); }
+
+/* Deck dialog */
+dialog { background: var(--panel); color: var(--text); border: 1px solid var(--edge); border-radius: 18px; padding: 0; width: min(640px, calc(100% - 32px)); max-height: calc(100% - 48px); box-shadow: 0 30px 80px #000c; }
+dialog::backdrop { background: #0b0806cc; }
+.dlg { padding: 20px; display: grid; gap: 16px; }
+.dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.dlg h2 { font-family: var(--f-display); font-weight: 800; font-size: 1.8rem; letter-spacing: .04em; text-transform: uppercase; margin: 0; }
+.dlg h3 { font-family: var(--f-display); font-weight: 600; font-size: 1.2rem; letter-spacing: .04em; text-transform: uppercase; margin: 0; }
+.decks { display: grid; gap: 8px; }
+.deck { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center; background: #1f1812; border: 1px solid var(--edge); border-radius: 12px; padding: 10px 12px; }
+.deck input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--amber); }
+.deck .dn { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.deck .dn small { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.deck .eg { grid-column: 2 / 4; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.deck .del { display: flex; gap: 6px; align-items: center; }
+.file-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.file-row input[type=file] { color: var(--muted); font: .9rem var(--f-body); min-width: 0; max-width: 100%; }
+.report { font-size: .9rem; margin: 0; }
+.report.ok { color: var(--z2); }
+
+/* The award chip */
+.chip { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; display: grid; justify-items: center; padding: 8px 16px 6px; border-radius: 14px; background: var(--tc, var(--amber)); color: #1c1206; box-shadow: 0 10px 30px #000a, inset 0 1px 0 #fff8; will-change: transform, opacity; }
+.chip b { font-family: var(--f-display); font-weight: 900; font-size: 2.7rem; line-height: 1; }
+.chip small { font: 600 .72rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; }
+.chip.miss { background: #3a2d22; color: var(--text); border: 1px solid var(--edge); }
+
+details { color: var(--muted); }
+details summary { cursor: pointer; color: var(--text); font-weight: 600; }
+details ol { padding-left: 20px; }
+
+@media (max-width: 480px) {
+  h1 { font-size: 1.9rem; } .poles { font-size: 1.05rem; } .console { padding: 16px; } .status { font-size: 1.3rem; }
+  .knob { width: 80px; height: 80px; } .knob-cap { width: 56px; height: 56px; } .spin-btn { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cover { transition: none; } .score b.bump, .result, .winner, .timer.low { animation: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <a class="home-link" href="../">&larr; All games</a>
+  <div class="bar">
+    <h1>Dialed <span>In</span></h1>
+    <div class="tools">
+      <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on"></button>
+      <button class="icon-btn" id="cardsBtn" type="button" aria-label="Cards">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="scores" id="scores"></div>
+
+  <!-- Setup -->
+  <section class="console" id="setupView">
+    <div class="head"><span class="lamp on"></span><div><p class="status">New game</p><p class="sub">Two teams, one dial.</p></div></div>
+    <div class="grid2">
+      <fieldset class="team-card t0">
+        <legend><span class="glyph"></span>Team 1</legend>
+        <label for="t0">Name<input type="text" id="t0" maxlength="24" autocomplete="off"></label>
+        <label for="p0">Players<input type="text" id="p0" maxlength="200" autocomplete="off" placeholder="Ava, Ben, Cy"></label>
+      </fieldset>
+      <fieldset class="team-card t1">
+        <legend><span class="glyph"></span>Team 2</legend>
+        <label for="t1">Name<input type="text" id="t1" maxlength="24" autocomplete="off"></label>
+        <label for="p1">Players<input type="text" id="p1" maxlength="200" autocomplete="off" placeholder="Dee, Eli, Fox"></label>
+      </fieldset>
+    </div>
+    <div class="grid2">
+      <label for="goal">Play to<select id="goal"><option>6</option><option>10</option><option>15</option><option>20</option></select></label>
+      <label for="timer">Guess timer<select id="timer"><option value="0">Off</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></label>
+    </div>
+    <div class="deck-line"><span id="deckSummary"></span><button class="small" type="button" id="manageBtn">Cards and imports</button></div>
+    <p class="err" id="setupErr" hidden></p>
+    <div class="actions"><button class="primary" type="button" id="startBtn">Start game</button></div>
+  </section>
+
+  <!-- Play -->
+  <section class="console" id="gameView" hidden>
+    <div class="head">
+      <span class="lamp" id="lamp"></span>
+      <div aria-live="polite"><p class="status" id="status"></p><p class="sub" id="sub"></p></div>
+      <span class="timer" id="timerOut" hidden></span>
+    </div>
+    <div class="board">
+      <div class="poles" style="width:100%"><span id="left"></span><span id="right"></span></div>
+      <div class="dial-wrap">
+      <svg id="dial" viewBox="-120 -120 240 134" role="slider" aria-label="Guess line" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+        <defs>
+          <clipPath id="face"><path d="M-100 0A100 100 0 0 1 100 0Z"/></clipPath>
+          <radialGradient id="glow" cx="0.5" cy="1" r="1">
+            <stop offset="0" stop-color="#fff3d6"/><stop offset=".6" stop-color="#f3d9a4"/><stop offset="1" stop-color="#d9a861"/>
+          </radialGradient>
+          <linearGradient id="brass" x1="0" y1="-1" x2="0" y2="0" gradientUnits="objectBoundingBox">
+            <stop offset="0" stop-color="#d9b77a"/><stop offset=".35" stop-color="#8a6a3a"/><stop offset=".7" stop-color="#c9a466"/><stop offset="1" stop-color="#5e4626"/>
+          </linearGradient>
+          <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+          <pattern id="stripes" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="14" height="14" fill="#3a2d22"/><rect width="7" height="14" fill="#30251c"/>
+          </pattern>
+        </defs>
+        <path d="M-116 0A116 116 0 0 1 116 0Z" fill="#0d0a07"/>
+        <path d="M-112 0A112 112 0 0 1 112 0Z" fill="url(#brass)"/>
+        <path d="M-104 0A104 104 0 0 1 104 0Z" fill="#120e0a"/>
+        <g clip-path="url(#face)">
+          <path d="M-100 0A100 100 0 0 1 100 0Z" fill="url(#glow)"/>
+          <g id="discIdle"><g id="disc"></g></g>
+          <g id="ticks"></g>
+          <g id="cover">
+            <path d="M-100 0A100 100 0 0 1 100 0Z" fill="url(#stripes)"/>
+            <text y="-42" text-anchor="middle" fill="#b9a68c" font-family="IBM Plex Mono, monospace" font-size="8.5" letter-spacing="1.6">TARGET HIDDEN</text>
+          </g>
+        </g>
+        <g id="line">
+          <line x1="0" y1="0" x2="104" y2="0" stroke="#d8342c" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="104,0 94,-6 94,6" fill="#d8342c"/>
+        </g>
+        <circle id="ring" r="0" fill="none" stroke="#ffb547" stroke-width="3" opacity="0"/>
+        <path d="M-92 -6A92 92 0 0 1 -30 -84" fill="none" stroke="url(#gloss)" stroke-width="10" stroke-linecap="round" opacity=".55" pointer-events="none"/>
+        <!-- The base sits just below the horizon so the line at its 1° stops still shows in full. -->
+        <rect x="-122" y="2.5" width="244" height="8" rx="3" fill="#0d0a07"/>
+        <rect x="-122" y="2.5" width="244" height="1.5" fill="#c9a466" opacity=".5"/>
+        <circle r="12" fill="url(#brass)" stroke="#0d0a07" stroke-width="2"/>
+        <circle r="4" fill="#0d0a07"/>
+      </svg>
+      <div class="spin-hint" id="spinHint" hidden aria-hidden="true">
+        <svg class="hint-arrow" viewBox="0 0 120 44"><path d="M12 38 Q60 -4 104 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><polygon points="112,38 96,36 106,22" fill="currentColor"/></svg>
+        <span id="spinHintText">Rotate to spin</span>
+      </div>
+      </div>
+      <div class="ctl" id="ctl">
+        <button class="spin-btn" id="ccw" type="button">↺ Spin</button>
+        <div class="knob" id="knob" aria-hidden="true"><div class="knob-cap" id="knobCap"><i></i></div></div>
+        <button class="spin-btn" id="cw" type="button">Spin ↻</button>
+      </div>
+      <div class="zone-key" id="key"><span style="--c:var(--z4)">4 pts</span><span style="--c:var(--z3)">3 pts</span><span style="--c:var(--z2)">2 pts</span></div>
+    </div>
+    <div id="extra"></div>
+    <div class="actions" id="actions"></div>
+  </section>
+
+  <!-- Game over -->
+  <section class="console" id="overView" hidden>
+    <p class="winner" id="winner"></p>
+    <p class="sub" id="finalLine"></p>
+    <div class="recap-wrap"><table class="recap"><thead><tr><th>#</th><th>Team</th><th>Card and clue</th><th style="text-align:right">Pts</th></tr></thead><tbody id="recapBody"></tbody></table></div>
+    <div class="actions"><button class="primary" type="button" id="againBtn">Rematch</button><button type="button" id="newTeamsBtn">New teams</button></div>
+  </section>
+
+  <details>
+    <summary>How to play</summary>
+    <ol>
+      <li>Split into two teams. Each round, one player gives the clue for their team.</li>
+      <li>Only the clue giver looks. They spin the target, then say one clue that sits in the 4 band between the two words.</li>
+      <li>Their team turns the line to the clue: drag the line or the knob, or hold a Spin button.</li>
+      <li>Lock in the line to reveal. The bands score 2, 3, 4, 3, 2 from edge to centre; a miss scores nothing.</li>
+      <li>Teams swap. First to the winning score wins.</li>
+    </ol>
+  </details>
+</main>
+
+<dialog id="deckDialog" aria-labelledby="deckTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="deckTitle">Cards</h2><button class="small" type="button" id="closeDecks">Done</button></div>
+    <div class="decks" id="deckList"></div>
+    <h3>Import a deck</h3>
+    <label for="deckName">Deck name<input type="text" id="deckName" maxlength="40" autocomplete="off" placeholder="Friday night"></label>
+    <label for="importText">Cards, one per line<textarea id="importText" rows="7" spellcheck="false" placeholder="Left side | Right side&#10;Left side, Right side&#10;Left side vs Right side"></textarea></label>
+    <div class="file-row"><input type="file" id="importFile" accept=".txt,.csv,.tsv,.json,.md,text/plain,application/json"></div>
+    <p class="note">Text, CSV or JSON. Each card needs a left and a right side.</p>
+    <div class="actions"><button class="primary" type="button" id="importBtn">Add deck</button></div>
+    <p class="report" id="importReport" hidden></p>
+  </div>
+</dialog>
+
+<div class="chip" id="chip" hidden aria-hidden="true"><b id="chipPts"></b><small id="chipWord"></small></div>
+
+<script>
+/* The built-in deck is deliberately tame. Anything wilder comes from the people
+   playing, through Cards → Import a deck; the game only parses and stores it. */
+const PAIRS = [
+  ["Cold","Hot"],["Useless invention","Life-changing invention"],["Underrated","Overrated"],["Quiet","Loud"],
+  ["Cheap date","Expensive date"],["Easy to spell","Hard to spell"],["Smells bad","Smells good"],["Boring hobby","Thrilling hobby"],
+  ["Fake","Real"],["Forgettable movie","Unforgettable movie"],["Bad breakfast","Great breakfast"],["Nobody owns one","Everybody owns one"],
+  ["Safe pet","Dangerous pet"],["Short-lived trend","Timeless classic"],["Bad superpower","Great superpower"],["Tiny","Enormous"],
+  ["Calm job","Stressful job"],["Ugly word","Beautiful word"],["Kid's food","Grown-up's food"],["Soft","Hard"],
+  ["Mild sauce","Spicy sauce"],["Rural","Urban"],["Bad at parties","Life of the party"],["Unhealthy snack","Healthy snack"],
+  ["Low-tech","High-tech"],["Nightmare roommate","Dream roommate"],["Sad song","Happy song"],["Ancient","Brand new"],
+  ["Weak argument","Airtight argument"],["Mildly annoying","Infuriating"],["Wet","Dry"],["Plain outfit","Extravagant outfit"],
+  ["Easy exam question","Impossible exam question"],["Introvert activity","Extrovert activity"],["Never on time","Always early"],["Light topic","Heavy topic"],
+  ["Terrible gift","Perfect gift"],["Cute animal","Scary animal"],["Slow","Fast"],["Bad first date spot","Great first date spot"],
+  ["Rough texture","Smooth texture"],["Normal thing to collect","Weird thing to collect"],["Bad name for a boat","Great name for a boat"],["Villain","Hero"],
+  ["Overcooked","Raw"],["Hard to fake","Easy to fake"],["Lazy Sunday","Productive Sunday"],["Needs no skill","Takes years to master"],
+  ["Short commute","Brutal commute"],["Hackathon idea nobody needs","Hackathon idea worth funding"],["Bad excuse","Great excuse"],["Sketchy","Trustworthy"],
+  ["Square","Round"],["Freezing hands","Sweaty hands"],["Bad pizza topping","Great pizza topping"],["Cringe","Cool"],
+  ["Cheap to run","Costly to run"],["Mainstream","Niche"],["Worst time to sneeze","Best time to sneeze"],["Morning person thing","Night owl thing"]
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const easeOut = k => 1 - (1 - k) ** 3;
+const easeIn = k => k ** 3;
+const backOut = k => { const c = 1.9; return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2; };
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Per-viewer storage (may be unavailable: every call is guarded) ---------- */
+function load(key, fallback) {
+  try { const v = localStorage.getItem(key); if (v == null) return fallback; const p = JSON.parse(v); return p ?? fallback; }
+  catch { return fallback; }
+}
+function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage blocked: the game still works, it just forgets */ } }
+const CFG = Object.assign({ teams: ["Team Amber", "Team Static"], players: ["", ""], goal: 10, timer: 0, builtinOn: true, muted: false }, load("dialedin.cfg", {}));
+let DECKS = (load("dialedin.decks", []) || []).filter(d => d && Array.isArray(d.cards));
+const saveCfg = () => save("dialedin.cfg", CFG);
+const saveDecks = () => save("dialedin.decks", DECKS);
+
+/* ---------- Sound: synthesized with Web Audio, no files. Every sound has a visible cause. ---------- */
+const Sound = (() => {
+  let ac = null, master = null, noiseBuf = null;
+  function ctx() {
+    if (!ac) {
+      try {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        const comp = ac.createDynamicsCompressor();
+        comp.threshold.value = -14; comp.ratio.value = 4;
+        master = ac.createGain(); master.gain.value = CFG.muted ? 0 : .8;
+        master.connect(comp); comp.connect(ac.destination);
+        noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      } catch { ac = null; }
+    }
+    if (ac && ac.state === "suspended") ac.resume().catch(() => { /* a later tap will resume it */ });
+    return ac;
+  }
+  function env(g, t, a, peak, d) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  }
+  function tone(f, { at = 0, dur = .2, type = "sine", vol = .3, a = .005, slide = null } = {}) {
+    const c = ctx(); if (!c || CFG.muted) return;
+    const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + a + dur);
+    env(g, t, a, vol, dur); o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + a + dur + .05);
+  }
+  function noise({ at = 0, dur = .3, f0 = 800, f1 = 3000, q = 1.2, vol = .2, a = .02 } = {}) {
+    const c = ctx(); if (!c || CFG.muted) return;
+    const t = c.currentTime + at, s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = noiseBuf; s.loop = true;
+    bp.type = "bandpass"; bp.Q.value = q; bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + a + dur);
+    env(g, t, a, vol, dur); s.connect(bp); bp.connect(g); g.connect(master);
+    s.start(t, Math.random() * .5); s.stop(t + a + dur + .05);
+  }
+  return {
+    unlock: ctx,
+    setMuted(m) { CFG.muted = m; saveCfg(); if (master) master.gain.setTargetAtTime(m ? 0 : .8, ac.currentTime, .02); },
+    press() { tone(520, { dur: .04, type: "triangle", vol: .06, a: .002 }); },
+    tick(p = 1, at = 0, vol = .1) { tone(2200 * p, { at, dur: .018, type: "square", vol: vol * .5, a: .001 }); noise({ at, dur: .02, f0: 3500 * p, f1: 3500 * p, q: 5, vol, a: .001 }); },
+    detent(p = 1) { tone(1100 * p, { dur: .02, type: "triangle", vol: .07, a: .001 }); },
+    edge() { tone(95, { dur: .12, slide: 60, vol: .38 }); noise({ dur: .04, f0: 900, f1: 300, q: 1, vol: .14, a: .002 }); },
+    clunk(at = 0) { tone(170, { at, dur: .14, slide: 55, vol: .4 }); noise({ at, dur: .05, f0: 1400, f1: 300, q: 1, vol: .16, a: .002 }); },
+    shutter(at = 0) { noise({ at, dur: .45, f0: 280, f1: 2600, q: .8, vol: .2, a: .06 }); },
+    glow(pts, at = 0) { ({ 2: [392, 494], 3: [392, 494, 587], 4: [392, 494, 587, 784] })[pts].forEach((f, i) => tone(f, { at: at + i * .015, dur: .7, type: "triangle", vol: .06, a: .03 })); },
+    pop(pts, at = 0) { const f = { 2: 523, 3: 659, 4: 784 }[pts]; tone(f * .5, { at, dur: .16, slide: f, vol: .32, a: .004 }); tone(f * 2, { at: at + .02, dur: .09, type: "triangle", vol: .08 }); },
+    whoosh(at = 0) { noise({ at, dur: .3, f0: 500, f1: 6000, q: 1.6, vol: .14, a: .14 }); },
+    land(at = 0) { [1046, 1568].forEach((f, i) => { tone(f, { at: at + i * .07, dur: .55, vol: .17, a: .003 }); tone(f * 2.76, { at: at + i * .07, dur: .18, vol: .04, a: .002 }); }); },
+    sparkle(at = 0) { [1318, 1568, 2093, 2637].forEach((f, i) => tone(f, { at: at + i * .05, dur: .25, type: "triangle", vol: .07 })); },
+    dud(at = 0) { tone(150, { at, dur: .22, type: "triangle", vol: .3, slide: 120 }); tone(112, { at: at + .17, dur: .4, type: "triangle", vol: .3, slide: 80 }); },
+    rattle(at = 0) { for (let i = 0; i < 6; i++) this.tick(.45, at + i * .042, .06); },
+    count(last) { tone(last ? 1320 : 880, { dur: .05, type: "square", vol: .05, a: .002 }); },
+    buzzer() { tone(196, { dur: .55, type: "square", vol: .1 }); tone(207, { dur: .55, type: "square", vol: .08 }); },
+    fanfare(at = 0) {
+      [523, 659, 784, 1046].forEach((f, i) => tone(f, { at: at + i * .11, dur: .22, type: "triangle", vol: .14 }));
+      [523, 659, 784, 1046].forEach(f => tone(f, { at: at + .5, dur: 1.2, type: "triangle", vol: .08, a: .02 }));
+    }
+  };
+})();
+/* ---------- Haptics ----------
+   A web page cannot drive a Mac trackpad's Taptic Engine. Inside the Free Board
+   Games Mac app (mac/), window.webkit.messageHandlers.haptic is a bridge to
+   NSHapticFeedbackManager; on Android, navigator.vibrate stands in where the
+   browser allows it. Everywhere else both calls are absent and this is silent.
+   Kinds: notch, tick, edge, clunk, land, win, miss, buzz. */
+const Haptics = (() => {
+  const VIB = { notch: 6, tick: 4, edge: 18, clunk: 22, land: [14, 40, 26], win: [12, 30, 12, 30, 40], miss: 70, buzz: 220 };
+  let lastFast = 0;
+  return {
+    fire(kind) {
+      const now = performance.now();
+      if ((kind === "tick" || kind === "notch") && now - lastFast < 28) return;   // the hardware cannot keep up with faster
+      if (kind === "tick" || kind === "notch") lastFast = now;
+      try { window.webkit?.messageHandlers?.haptic?.postMessage(kind); } catch { /* not in the Mac app */ }
+      try { if (navigator.vibrate) navigator.vibrate(VIB[kind] ?? 10); } catch { /* vibration refused by this browser or frame */ }
+    }
+  };
+})();
+document.addEventListener("pointerdown", () => Sound.unlock(), { capture: true });
+document.addEventListener("keydown", () => Sound.unlock(), { capture: true });
+
+/* ---------- Geometry ----------
+   Angles are maths-style degrees: 0 = right, 90 = up. The half-moon runs
+   left word (180°, value 0) → right word (0°, value 100). The line is a single
+   pointer from the hub that stops 1° short of flat at each end (178° of travel):
+   at a full 0° or 180° it lay along the base and disappeared into it. */
+const DEG_PER_UNIT = 1.8;
+const BAND = 5;                                   // each of the five bands is 5 units = 9°
+const NOTCH_DEG = 4.5;                            // the line clicks in notches of 2.5 units: 40 across the dial
+const ANG_MIN = 1, ANG_MAX = 179;
+const clampAng = a => Math.max(ANG_MIN, Math.min(ANG_MAX, a));
+const val = a => (180 - clampAng(a)) / DEG_PER_UNIT;
+const angOf = v => 180 - v * DEG_PER_UNIT;
+const pt = (a, r) => [r * Math.cos(a * Math.PI / 180), -r * Math.sin(a * Math.PI / 180)];
+function wedge(a1, a2, r) {
+  const [x1, y1] = pt(a1, r), [x2, y2] = pt(a2, r);
+  return `M0 0L${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 0 0 ${x2.toFixed(2)} ${y2.toFixed(2)}Z`;
+}
+(() => {
+  const colours = ["var(--z2)", "var(--z3)", "var(--z4)", "var(--z3)", "var(--z2)"], nums = [2, 3, 4, 3, 2], w = BAND * DEG_PER_UNIT;
+  let h = "";
+  for (const base of [0, 180]) colours.forEach((c, i) => {
+    const a1 = base - 2.5 * w + i * w;
+    h += `<path data-i="${i}" d="${wedge(a1, a1 + w, 100)}" fill="${c}" stroke="#1d1712" stroke-width=".4"/>`;
+    const [x, y] = pt(a1 + w / 2, 86);
+    h += `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" fill="${i === 2 ? "#f4ead9" : "#1d1712"}">${nums[i]}</text>`;
+  });
+  $("disc").innerHTML = h;
+  let t = "";
+  for (let v = 0; v <= 100; v += 2.5) {
+    const a = angOf(v), long = v % 25 === 0, mid = v % 5 === 0;
+    const [x1, y1] = pt(a, long ? 90 : mid ? 94 : 97), [x2, y2] = pt(a, 100);
+    t += `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="#3a2a17" stroke-width="${long ? 1.1 : .6}"/>`;
+  }
+  $("ticks").innerHTML = t;
+})();
+
+/* ---------- Cards: the pool, and importing other people's decks ---------- */
+function pool() {
+  const out = CFG.builtinOn ? PAIRS.slice() : [];
+  for (const d of DECKS) if (d.on) out.push(...d.cards);
+  return out;
+}
+const cardKey = c => (c[0] + "\u0000" + c[1]).toLowerCase();
+function draw() {
+  const p = pool();
+  if (!p.length) return PAIRS[Math.floor(Math.random() * PAIRS.length)];
+  const used = new Set(S.used);
+  let avail = p.filter(c => !used.has(cardKey(c)));
+  if (!avail.length) { S.used = []; avail = p; }
+  const c = avail[Math.floor(Math.random() * avail.length)];
+  S.used.push(cardKey(c));
+  return c;
+}
+
+// Escaped so the separators survive any page encoding: — em dash, – en dash, ↔ ↔.
+const SEPS = ["\t", " | ", "|", " vs. ", " vs ", " VS ", " \u2014 ", " \u2013 ", " \u2194 ", " <-> ", " <> ", " -> ", " / ", " - ", ";"];
+function splitCsv(line) {
+  const out = []; let cur = "", q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) { if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === ",") { out.push(cur); cur = ""; } else cur += ch;
+  }
+  out.push(cur); return out;
+}
+function splitLine(s) {
+  s = s.replace(/^\s*(?:[-*\u2022]|\d+[.)])\s+/, "");          // list bullets and numbering from pasted notes
+  for (const sep of SEPS) { const i = s.indexOf(sep); if (i > 0) return [s.slice(0, i), s.slice(i + sep.length)]; }
+  if (s.includes(",")) { const f = splitCsv(s); if (f.length >= 2) return [f[0], f[1]]; }
+  return null;
+}
+const cleanSide = x => String(x ?? "").replace(/\s+/g, " ").trim().replace(/^["'\u201c\u2018]+|["'\u201d\u2019]+$/g, "").trim().slice(0, 80);
+function parseCards(text) {
+  text = String(text).replace(/^﻿/, "");
+  const cards = [], skipped = [], seen = new Set();
+  const push = (p, where, raw) => {
+    const l = p ? cleanSide(p[0]) : "", r = p ? cleanSide(p[1]) : "";
+    if (!l || !r || l.toLowerCase() === r.toLowerCase()) { skipped.push({ where, raw: String(raw).slice(0, 60) }); return; }
+    const k = cardKey([l, r]); if (seen.has(k)) return; seen.add(k); cards.push([l, r]);
+  };
+  const trimmed = text.trim();
+  if (/^[\[{]/.test(trimmed)) {
+    let data;
+    try { data = JSON.parse(trimmed); } catch { data = undefined; }
+    // JSON.parse("null") is not an error and yields null: treat anything that is not an array of cards as text.
+    if (data && !Array.isArray(data) && typeof data === "object") data = data.cards ?? data.prompts ?? data.pairs ?? Object.values(data).find(Array.isArray);
+    if (Array.isArray(data)) {
+      data.forEach((it, i) => {
+        const p = Array.isArray(it) ? it
+          : typeof it === "string" ? splitLine(it)
+          : it && typeof it === "object" ? [it.left ?? it.l ?? it.low ?? it.from ?? it.a, it.right ?? it.r ?? it.high ?? it.to ?? it.b]
+          : null;
+        push(p, `item ${i + 1}`, typeof it === "string" ? it : JSON.stringify(it));
+      });
+      return { cards: cards.slice(0, 5000), skipped };
+    }
+  }
+  text.split(/\r?\n/).forEach((ln, i) => {
+    const s = ln.trim();
+    if (!s || s.startsWith("#") || s.startsWith("//")) return;
+    const p = splitLine(s);
+    // A CSV header row. Whole words only: a first card of "A | B" is a real card.
+    if (i === 0 && p && /^(left|low|from|min)$/i.test(p[0].trim()) && /^(right|high|to|max)$/i.test(p[1].trim())) return;
+    push(p, `line ${i + 1}`, s);
+  });
+  return { cards: cards.slice(0, 5000), skipped };
+}
+
+function deckSummary() {
+  const on = [];
+  if (CFG.builtinOn) on.push(`Built-in <b>${PAIRS.length}</b>`);
+  for (const d of DECKS) if (d.on) on.push(`${esc(d.name)} <b>${d.cards.length}</b>`);
+  return on.length ? `Cards in play: ${on.join(" · ")}` : `No cards in play`;
+}
+function renderDecks() {
+  const rows = [{ id: "builtin", name: "Built-in", cards: PAIRS, on: CFG.builtinOn, fixed: true }, ...DECKS];
+  $("deckList").innerHTML = rows.map(d => {
+    const eg = d.cards.slice(0, 2).map(c => `${esc(c[0])} ↔ ${esc(c[1])}`).join("  ·  ");
+    return `<div class="deck">
+      <input type="checkbox" id="deck-${esc(d.id)}" data-deck="${esc(d.id)}" ${d.on ? "checked" : ""} aria-label="Play with ${esc(d.name)}">
+      <label class="dn" for="deck-${esc(d.id)}" style="text-transform:none;letter-spacing:0;color:var(--text);font-size:1rem;display:block">${esc(d.name)} <small>${d.cards.length} cards</small></label>
+      ${d.fixed ? "<span></span>" : `<div class="del" data-del="${esc(d.id)}"><button class="small danger" type="button" data-ask="${esc(d.id)}">Delete</button></div>`}
+      <div class="eg">${eg}</div></div>`;
+  }).join("");
+  $("deckSummary").innerHTML = deckSummary();
+}
+$("deckList").addEventListener("change", e => {
+  const id = e.target.dataset.deck; if (!id) return;
+  if (id === "builtin") { CFG.builtinOn = e.target.checked; saveCfg(); }
+  else { const d = DECKS.find(d => d.id === id); if (d) { d.on = e.target.checked; saveDecks(); } }
+  $("deckSummary").innerHTML = deckSummary();
+});
+$("deckList").addEventListener("click", e => {
+  const ask = e.target.dataset.ask, yes = e.target.dataset.yes, no = e.target.dataset.no;
+  if (ask) e.target.parentElement.innerHTML = `<span class="note">Delete?</span><button class="small danger" type="button" data-yes="${esc(ask)}">Yes</button><button class="small" type="button" data-no="1">No</button>`;
+  if (yes) { DECKS = DECKS.filter(d => d.id !== yes); saveDecks(); renderDecks(); }
+  if (no) renderDecks();
+});
+$("importFile").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  if (f.size > 2 * 1024 * 1024) { report("That file is over 2 MB. Split it into smaller decks.", false); e.target.value = ""; return; }
+  const r = new FileReader();
+  r.onload = () => { $("importText").value = String(r.result); if (!$("deckName").value.trim()) $("deckName").value = f.name.replace(/\.[^.]+$/, "").slice(0, 40); report(`Loaded ${f.name}. Check it, then add the deck.`, true); };
+  r.onerror = () => report("That file could not be read. Try saving it as plain text.", false);
+  r.readAsText(f);
+});
+function report(msg, ok) { const el = $("importReport"); el.hidden = false; el.className = "report" + (ok ? " ok" : " err"); el.textContent = msg; }
+$("importBtn").addEventListener("click", () => {
+  const { cards, skipped } = parseCards($("importText").value);
+  if (!cards.length) { report(skipped.length ? `None of those lines had two sides. A card looks like: Left side | Right side` : `Paste some cards or choose a file first.`, false); return; }
+  const name = $("deckName").value.trim() || `Imported deck ${DECKS.length + 1}`;
+  DECKS.push({ id: "d" + Date.now().toString(36), name, cards, on: true });
+  saveDecks();
+  $("importText").value = ""; $("deckName").value = ""; $("importFile").value = "";
+  const skipNote = skipped.length ? ` Skipped ${skipped.length} without two sides (${skipped.slice(0, 3).map(s => s.where).join(", ")}${skipped.length > 3 ? ", …" : ""}).` : "";
+  report(`Added “${name}” with ${cards.length} cards.${skipNote}`, true);
+  renderDecks();
+});
+function openDecks() { renderDecks(); $("importReport").hidden = true; try { $("deckDialog").showModal(); } catch { $("deckDialog").setAttribute("open", ""); } }
+$("cardsBtn").addEventListener("click", openDecks);
+$("manageBtn").addEventListener("click", openDecks);
+$("closeDecks").addEventListener("click", () => { $("deckDialog").close(); $("deckSummary").innerHTML = deckSummary(); });
+
+/* ---------- Sound toggle ---------- */
+function renderSoundBtn() {
+  const on = !CFG.muted, b = $("soundBtn");
+  b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", on ? "Sound on" : "Sound off");
+  b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on ? '<path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;
+}
+$("soundBtn").addEventListener("click", () => { Sound.setMuted(!CFG.muted); renderSoundBtn(); Sound.press(); });
+
+/* ---------- Game state ---------- */
+let S;
+function fresh() {
+  return { phase: "setup", teams: CFG.teams.slice(), players: [[], []], giver: [0, 0], scores: [0, 0], goal: CFG.goal, timer: CFG.timer,
+           turn: 0, round: 0, used: [], pair: null, target: 50, rot: 0, spun: false, spinning: false, ang: 90,
+           last: null, animating: false, history: [], clue: "", custom: false };
+}
+const giverName = t => { const p = S.players[t]; return p.length ? p[S.giver[t] % p.length] : null; };
+
+function newRound() {
+  revealToken++; spinToken++; stopTimer();
+  S.round++;
+  S.pair = draw();
+  grab = null; S.weak = false;
+  S.spun = false; S.spinning = false; S.ang = 90; S.animating = false; S.last = null; S.clue = ""; S.custom = false; S.phase = "pass";
+}
+
+/* ---------- The line, the knob, the spin buttons ---------- */
+const dial = $("dial");
+/* The finger moves a smooth raw angle; the line shows the nearest notch. Each
+   notch it clicks into plays a detent, fires a haptic and jolts the needle a
+   hair past the notch for 60 ms, so it seems to catch. Each end is a hard stop. */
+let rawAng = 90, joltTimer = 0, lastDetentAt = 0;
+function drawLine(a) {
+  $("line").setAttribute("transform", `rotate(${(-a).toFixed(2)})`);
+  $("knobCap").style.transform = `rotate(${(90 - a).toFixed(2)}deg)`;
+}
+function setLine(a, audible) {
+  rawAng = clampAng(a);
+  const prev = S.ang;
+  S.ang = clampAng(Math.round(rawAng / NOTCH_DEG) * NOTCH_DEG);   // the end notches become the 1° stops
+  dial.setAttribute("aria-valuenow", Math.round(val(S.ang)));
+  clearTimeout(joltTimer);
+  if (!audible || S.ang === prev) { drawLine(S.ang); return; }
+  const dir = Math.sign(S.ang - prev), atEdge = S.ang === ANG_MIN || S.ang === ANG_MAX, now = performance.now();
+  if (atEdge) { Sound.edge(); Haptics.fire("edge"); }
+  else if (now - lastDetentAt > 22) { Sound.detent((S.ang / NOTCH_DEG) % 2 ? 1 : 1.12); Haptics.fire("notch"); lastDetentAt = now; }
+  drawLine(clampAng(S.ang + (atEdge ? -dir * 1.6 : dir * 1.2)));   // at a stop it bounces back instead of overshooting
+  joltTimer = setTimeout(() => drawLine(S.ang), 60);
+}
+function svgAngle(e) {
+  const a = polar(svgPoint(e));
+  return a >= 0 ? a : a < -90 ? 180 : 0;      // below the hub: pinned to whichever end is nearer
+}
+let dragging = false;
+// One surface, two jobs: before the spin it throws the target wheel, during the guess it turns the line.
+dial.addEventListener("pointerdown", e => {
+  if (canGrab()) { e.preventDefault(); grabStart(e); return; }
+  if (S.phase !== "guess") return;
+  dragging = true; capture(dial, e); setLine(svgAngle(e), true);
+});
+dial.addEventListener("pointermove", e => { if (grab) grabMove(e); else if (dragging) setLine(svgAngle(e), true); });
+["pointerup", "pointercancel"].forEach(ev => dial.addEventListener(ev, () => { dragging = false; grabEnd(); }));
+dial.addEventListener("keydown", e => {
+  // Keyboard players cannot throw; Enter or Space gives the wheel a strong spin either way.
+  if (canGrab() && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault(); throwDisc((Math.random() < .5 ? -1 : 1) * (1500 + Math.random() * 900)); return;
+  }
+  if (S.phase !== "guess") return;
+  const step = NOTCH_DEG * (e.shiftKey ? 4 : 1);
+  if (e.key === "ArrowLeft" || e.key === "ArrowUp") { setLine(S.ang + step, true); e.preventDefault(); }
+  if (e.key === "ArrowRight" || e.key === "ArrowDown") { setLine(S.ang - step, true); e.preventDefault(); }
+  if (e.key === "Home") { setLine(180, true); e.preventDefault(); }
+  if (e.key === "End") { setLine(0, true); e.preventDefault(); }
+});
+// The knob turns the line by exactly the angle the finger turns the knob.
+const knob = $("knob");
+let knobPrev = null;
+const knobAngle = e => { const r = knob.getBoundingClientRect(); return Math.atan2(-(e.clientY - r.top - r.height / 2), e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
+knob.addEventListener("pointerdown", e => { if (S.phase !== "guess") return; knob.setPointerCapture(e.pointerId); knobPrev = knobAngle(e); });
+knob.addEventListener("pointermove", e => {
+  if (knobPrev == null) return;
+  const a = knobAngle(e); let d = a - knobPrev; if (d > 180) d -= 360; if (d < -180) d += 360;
+  knobPrev = a; setLine(rawAng + d, true);
+});
+["pointerup", "pointercancel"].forEach(ev => knob.addEventListener(ev, () => { knobPrev = null; }));
+function holdSpin(btn, dir) {
+  let raf = 0, t0 = 0, last = 0;
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  btn.addEventListener("pointerdown", e => {
+    if (S.phase !== "guess") return;
+    e.preventDefault(); btn.setPointerCapture?.(e.pointerId);
+    setLine(S.ang + dir * NOTCH_DEG, true);          // a tap moves exactly one notch
+    t0 = last = performance.now();
+    const tick = now => {
+      const held = now - t0;
+      if (held > 250) setLine(rawAng + dir * Math.min(140, 25 + held / 12) * (now - last) / 1000, true);
+      last = now; raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => btn.addEventListener(ev, stop));
+  btn.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && S.phase === "guess") { setLine(S.ang + dir * NOTCH_DEG, true); e.preventDefault(); } });
+}
+holdSpin($("ccw"), 1);
+holdSpin($("cw"), -1);
+
+/* ---------- Spinning the target: a throw, not a button ----------
+   The clue giver grabs the wheel and throws it. Release speed ω comes from the
+   last 70 ms of pointer samples. The wheel then coasts on a cubic ease-out,
+     rot(t) = r0 + D·(1 − (1 − t/T)³),   whose speed at t = 0 is 3D/T = ω,
+   so the throw's own distance is known the instant it is let go: D = ω·T/3.
+   Stronger throws coast longer (T grows with ω) as well as farther.
+   That alone was aimable: the same flick landed in the same place, so a practised
+   clue giver could steer the 4. And nudging illegal landings to the nearest legal
+   one piled a quarter of all spins onto the two edges. So the landing is chosen,
+   and the throw only decides how far it travels to reach it:
+     1. the wheel's friction varies ±15% per throw;
+     2. the band's resting angle is drawn uniformly from the legal range;
+     3. the wheel goes on to the first rest past the throw's own distance that
+        puts the band there: at most half a turn more, in the thrown direction;
+     4. T is recomputed as 3D/ω, so the wheel still leaves the finger at exactly
+        the speed it was thrown. The throw keeps its feel; it loses its aim.
+   A throw that would travel less than MIN_TRAVEL coasts out and asks again.
+   Cost: one transform per frame while it moves, nothing while it rests. */
+let spinToken = 0, grab = null, grabRaf = 0, grabEvt = null;
+const SPIN = { minTravel: 300, maxOmega: 2800, window: .07, power: 3 };
+const coastTime = omega => Math.min(3.2, 1 + Math.abs(omega) / 1400);   // seconds
+const mod = (x, m) => ((x % m) + m) % m;
+function setDisc() { $("disc").style.transform = `rotate(${S.rot.toFixed(2)}deg)`; }
+const bandAngle = rot => mod(-rot, 180);         // maths angle of whichever band copy is in the top half
+const BAND_MIN = 22.5, BAND_MAX = 157.5;            // band centre angles that keep the whole band in the half-moon
+// The first rest at or past `rest` (moving in `dir`) that puts the band's centre at maths angle `a`.
+function restFor(rest, dir, a) {
+  return dir > 0 ? rest + mod(bandAngle(rest) - a, 180)    // turning clockwise lowers the band's maths angle
+                 : rest - mod(a - bandAngle(rest), 180);
+}
+
+let tickIdx = 0, tickAt = 0;
+function tickIfCrossed(vol) {
+  const idx = Math.floor(S.rot / 9), now = performance.now();
+  if (idx !== tickIdx && now - tickAt > 16) { Sound.tick(idx % 2 ? 1 : .85, 0, vol); Haptics.fire("tick"); tickAt = now; }
+  tickIdx = idx;
+}
+// Capture keeps a fast flick tracked when it leaves the dial. It can be refused (a pointer that
+// already lifted); the drag still works without it, so a refusal must not abort the grab.
+function capture(el, e) { try { el.setPointerCapture(e.pointerId); } catch { /* tracked without capture */ } }
+const canGrab = () => S.phase === "peek" && !S.spun && !S.spinning && !S.custom;
+function svgPoint(e) { return new DOMPoint(e.clientX, e.clientY).matrixTransform(dial.getScreenCTM().inverse()); }
+const polar = p => Math.atan2(-p.y, p.x) * 180 / Math.PI;
+
+function grabStart(e) {
+  const p = svgPoint(e);
+  if (Math.hypot(p.x, p.y) < 14) return;          // on the hub the angle is meaningless
+  spinToken++;
+  grab = { prevA: polar(p), moved: 0, samples: [[performance.now(), S.rot]] };
+  tickIdx = Math.floor(S.rot / 9);
+  capture(dial, e);
+  S.weak = false; renderSpinHint();
+}
+function applyGrab() {
+  grabRaf = 0;
+  if (!grab || !grabEvt) return;
+  const a = polar(svgPoint(grabEvt));
+  let d = a - grab.prevA; if (d > 180) d -= 360; if (d < -180) d += 360;
+  grab.prevA = a; grab.moved += Math.abs(d);
+  S.rot -= d;                                       // maths angles turn anticlockwise, CSS rotate turns clockwise
+  setDisc(); tickIfCrossed(.08);
+  const now = performance.now();
+  grab.samples.push([now, S.rot]);
+  while (grab.samples.length > 2 && now - grab.samples[0][0] > 150) grab.samples.shift();
+}
+function grabMove(e) {
+  grabEvt = e;
+  if (!grabRaf) grabRaf = requestAnimationFrame(applyGrab);   // one wheel update per frame, however fast events arrive
+}
+function grabEnd() {
+  if (!grab) return;
+  if (grabRaf) { cancelAnimationFrame(grabRaf); applyGrab(); }   // the last move before lifting counts
+  const s = grab.samples, now = performance.now(), last = s[s.length - 1];
+  let i = 0; while (i < s.length - 1 && (now - s[i][0]) / 1000 > SPIN.window) i++;
+  const first = s[i], dt = (last[0] - first[0]) / 1000;
+  // A finger that stopped before lifting has thrown nothing.
+  let omega = dt > .008 && now - last[0] < 60 ? (last[1] - first[1]) / dt : 0;
+  omega = Math.max(-SPIN.maxOmega, Math.min(SPIN.maxOmega, omega));
+  const moved = grab.moved;
+  grab = null;
+  if (moved < 3 && Math.abs(omega) < 1) { renderSpinHint(); return; }   // a tap, not a throw: no scolding
+  throwDisc(omega);
+}
+function throwDisc(omega) {
+  let T = coastTime(omega);
+  let D = omega * T / SPIN.power;                         // how far this throw carries on its own
+  const weak = Math.abs(D) < SPIN.minTravel;             // judged on the throw itself, before any chance is added
+  if (!weak) {
+    const dir = Math.sign(D);
+    D *= .85 + Math.random() * .3;                        // this throw's friction
+    const want = BAND_MIN + Math.random() * (BAND_MAX - BAND_MIN);
+    D = restFor(S.rot + D, dir, want) - S.rot;
+    T = Math.min(4.2, SPIN.power * Math.abs(D) / Math.abs(omega));   // leaves the finger at the thrown speed
+  }
+  const from = S.rot, token = ++spinToken;
+  S.spinning = true; S.weak = false; render();
+  const finish = () => {
+    if (token !== spinToken || !S.spinning) return;
+    S.rot = from + D; setDisc(); S.spinning = false;
+    if (weak) { S.weak = true; Sound.edge(); Haptics.fire("miss"); render(); return; }
+    S.target = (180 - bandAngle(S.rot)) / DEG_PER_UNIT;
+    S.spun = true; Sound.clunk(); Haptics.fire("clunk"); render();
+  };
+  if (reduceMotion() || Math.abs(D) < .5) { finish(); return; }
+  const t0 = performance.now();
+  const frame = now => {
+    if (token !== spinToken) return;
+    const k = Math.min(1, (now - t0) / 1000 / T);
+    if (k >= 1) { finish(); return; }
+    const left = 1 - k;
+    S.rot = from + D * (1 - left ** SPIN.power); setDisc();
+    const speed = Math.abs(D) * SPIN.power / T * left * left;          // °/s right now
+    tickIfCrossed(.05 + .07 * Math.min(1, speed / 1500));
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  setTimeout(finish, T * 1000 + 200);               // a hidden page runs no frames; the wheel still lands
+}
+
+/* ---------- Guess timer ---------- */
+let timerId = 0, deadline = 0, lastSec = null;
+function startTimer() {
+  stopTimer(); if (!S.timer) return;
+  deadline = performance.now() + S.timer * 1000; lastSec = null;
+  const out = $("timerOut"); out.hidden = false;
+  const step = () => {
+    const left = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+    out.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+    out.classList.toggle("low", left <= 10);
+    if (left !== lastSec && left <= 10 && left > 0) Sound.count(left <= 3);
+    lastSec = left;
+    if (left <= 0) { stopTimer(); Sound.buzzer(); Haptics.fire("buzz"); if (S.phase === "guess") reveal(); }
+  };
+  step(); timerId = setInterval(step, 200);
+}
+function stopTimer() { clearInterval(timerId); timerId = 0; $("timerOut").hidden = true; $("timerOut").classList.remove("low"); }
+
+/* ---------- Rendering ---------- */
+function btn(label, fn, primary, extra = {}) {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = label; if (primary) b.className = "primary";
+  b.onclick = () => { if (primary) Sound.press(); fn(); }; Object.assign(b, extra); return b;
+}
+function renderScores() {
+  if (S.phase === "setup") { $("scores").innerHTML = ""; return; }
+  $("scores").innerHTML = S.teams.map((n, i) => {
+    const shown = S.scores[i] - (S.animating && i === S.turn ? S.last.pts : 0);
+    const pips = Array.from({ length: S.goal }, (_, k) => `<i class="${k < shown ? "on" : ""}"></i>`).join("");
+    const g = giverName(i);
+    return `<div class="score t${i} ${S.phase !== "over" && i === S.turn ? "active" : ""}">
+      <div class="name"><span class="glyph"></span><span>${esc(n)}</span></div>
+      <b>${shown}<em> / ${S.goal}</em></b>
+      <div class="pips" aria-hidden="true">${pips}</div>
+      ${g && S.phase !== "over" ? `<span class="giver">${i === S.turn ? "Clue: " : "Next: "}${esc(g)}</span>` : ""}</div>`;
+  }).join("");
+}
+function setBands(fade, hit) {
+  document.querySelectorAll("#disc path").forEach(p => p.setAttribute("opacity", hit == null || +p.dataset.i === hit ? 1 : 1 - .7 * fade));
+}
+
+function render() {
+  const setup = S.phase === "setup";
+  $("setupView").hidden = !setup;
+  $("gameView").hidden = setup;
+  $("overView").hidden = !(S.phase === "over" && !S.animating);
+  renderScores();
+  if (setup) { fillSetup(); return; }
+
+  const t = S.turn, them = 1 - t, A = S.teams[t], B = S.teams[them];
+  $("gameView").className = `console t${t}`;
+  $("extra").innerHTML = ""; $("actions").innerHTML = "";
+  $("left").textContent = S.pair[0]; $("right").textContent = S.pair[1];
+  if (!S.spinning && !grab) setDisc();
+  $("disc").style.visibility = S.spun || S.phase === "peek" ? "visible" : "hidden";
+  renderSpinHint();
+  $("cover").classList.toggle("open", ["peek", "reveal", "over"].includes(S.phase));
+  $("line").style.visibility = ["guess", "reveal", "over"].includes(S.phase) ? "visible" : "hidden";
+  setLine(S.ang, false);
+  $("ctl").hidden = S.phase !== "guess";
+  dial.classList.toggle("grab", S.phase === "guess" || canGrab());
+  dial.setAttribute("aria-label", canGrab() ? "Target wheel: drag to spin it, or press Enter" : "Guess line");
+  $("lamp").className = "lamp " + ({ peek: "on", guess: "on", reveal: "hot", over: "hot" }[S.phase] || "");
+  if (!S.animating) { setBands(["reveal", "over"].includes(S.phase) && S.last ? 1 : 0, S.last?.hit ?? null); $("ring").setAttribute("opacity", 0); }
+  const set = (s, sub = "") => { $("status").innerHTML = s; $("sub").textContent = sub; };
+  const act = (...b) => $("actions").append(...b);
+  const who = `<span class="who">${esc(giverName(t) || A)}</span>`;
+
+  switch (S.phase) {
+    case "pass":
+      set(giverName(t) ? `${who}, you're giving the clue for ${esc(A)}.` : `<span class="who">${esc(A)}</span>: hand the device to your clue giver.`, "Everyone else, look away.");
+      act(btn("I'm the clue giver: show me", () => { S.phase = "peek"; render(); }, true));
+      break;
+    case "peek":
+      if (S.spinning) { set("Spinning…", "Only you should see where it lands."); break; }
+      if (!S.spun) {
+        set("Spin to set the target.", "Only you should see where it lands.");
+        if (S.custom) {
+          $("extra").innerHTML = `<div class="grid2">
+            <label for="cl">Left side<input type="text" id="cl" maxlength="80" autocomplete="off"></label>
+            <label for="cr">Right side<input type="text" id="cr" maxlength="80" autocomplete="off"></label></div>
+            <p class="err" id="customErr" hidden></p>`;
+          act(btn("Use these words", () => {
+            const l = cleanSide($("cl").value), r = cleanSide($("cr").value);
+            if (!l || !r) { $("customErr").hidden = false; $("customErr").textContent = "Fill in both sides."; return; }
+            S.pair = [l, r]; S.custom = false; render();
+          }, true), btn("Cancel", () => { S.custom = false; render(); }));
+          setTimeout(() => $("cl")?.focus(), 0);
+        } else {
+          act(btn("Different words", () => { S.pair = draw(); render(); }),
+              btn("Write our own", () => { S.custom = true; render(); }));
+        }
+      } else {
+        set("Find a clue that lands on the 4.", "Hide the target, then say your clue out loud.");
+        $("extra").innerHTML = `<label for="clue">Your clue, for the recap<input type="text" id="clue" maxlength="80" autocomplete="off" value="${esc(S.clue)}"></label>`;
+        $("clue").addEventListener("input", e => { S.clue = e.target.value; });
+        act(btn("Hide it, I have my clue", () => { S.phase = "guess"; render(); startTimer(); }, true));
+      }
+      break;
+    case "guess":
+      set(`<span class="who">${esc(A)}</span>: turn the line to the clue.`, S.clue.trim() ? `The clue: “${S.clue.trim()}”` : "Drag the line or the knob, or hold Spin.");
+      act(btn("Lock in the line", reveal, true));
+      break;
+    case "reveal":
+    case "over": {
+      const r = S.last;
+      if (S.animating) {
+        set("Target revealed.", S.phase === "over" ? "" : `Next up: ${B}.`);
+        if (S.phase === "reveal") act(btn("Next round", () => { S.turn = them; newRound(); render(); }, true));
+        break;
+      }
+      $("extra").innerHTML = `<div class="result"><strong>${NAMES[r.pts]}: ${esc(A)} +${r.pts}</strong>${S.clue.trim() ? `<span>The clue was “${esc(S.clue.trim())}”</span>` : ""}</div>`;
+      if (S.phase === "over") { set("Final round.", ""); renderOver(); }
+      else {
+        set("Target revealed.", `Next up: ${B}${giverName(them) ? `, clue from ${giverName(them)}` : ""}.`);
+        act(btn("Next round", () => { S.turn = them; newRound(); render(); }, true),
+            btn("End game", () => { $("actions").innerHTML = ""; act(btn("End it now", endGame), btn("Keep playing", render)); }));
+      }
+      break;
+    }
+  }
+}
+function renderSpinHint() {
+  const show = canGrab() && !grab, hint = $("spinHint");
+  hint.hidden = !show;
+  $("discIdle").classList.toggle("idle", show);
+  if (!show) return;
+  hint.classList.toggle("weak", !!S.weak);
+  $("spinHintText").textContent = S.weak ? "Too gentle. Spin harder" : "Rotate to spin";
+}
+function renderOver() {
+  const w = S.scores[0] === S.scores[1] ? null : S.scores[0] > S.scores[1] ? 0 : 1;
+  $("overView").className = `console ${w === null ? "" : "t" + w}`;
+  $("winner").textContent = w === null ? "Dead even" : `${S.teams[w]} wins`;
+  $("finalLine").textContent = `${S.teams[0]} ${S.scores[0]} · ${S.teams[1]} ${S.scores[1]} · ${S.history.length} rounds`;
+  $("recapBody").innerHTML = S.history.map((h, i) => `<tr>
+    <td>${i + 1}</td><td class="t${h.team}"><span style="display:inline-flex;align-items:center;gap:6px"><span class="glyph"></span>${esc(S.teams[h.team])}</span>${h.giver ? `<br><span class="card-txt">${esc(h.giver)}</span>` : ""}</td>
+    <td><span class="card-txt">${esc(h.pair[0])} ↔ ${esc(h.pair[1])}</span>${h.clue ? `<br>“${esc(h.clue)}”` : ""}</td>
+    <td class="pts">${h.pts}</td></tr>`).join("");
+}
+function endGame() { S.phase = "over"; S.animating = false; stopTimer(); render(); }
+
+/* ---------- Setup ---------- */
+function fillSetup() {
+  $("t0").value = CFG.teams[0]; $("t1").value = CFG.teams[1];
+  $("p0").value = CFG.players[0]; $("p1").value = CFG.players[1];
+  $("goal").value = String(CFG.goal); $("timer").value = String(CFG.timer);
+  $("deckSummary").innerHTML = deckSummary();
+  $("setupErr").hidden = true;
+}
+$("startBtn").addEventListener("click", () => {
+  CFG.teams = [$("t0").value.trim() || "Team Amber", $("t1").value.trim() || "Team Static"];
+  CFG.players = [$("p0").value, $("p1").value];
+  CFG.goal = +$("goal").value; CFG.timer = +$("timer").value; saveCfg();
+  if (!pool().length) { $("setupErr").hidden = false; $("setupErr").textContent = "Turn on at least one deck in Cards and imports."; return; }
+  Sound.press();
+  S = fresh();
+  S.players = CFG.players.map(p => p.split(",").map(s => s.trim()).filter(Boolean).slice(0, 12));
+  newRound(); render();
+});
+$("againBtn").addEventListener("click", () => {
+  Sound.press();
+  const keep = { teams: S.teams, players: S.players };
+  S = fresh(); Object.assign(S, keep); S.giver = [0, 0];
+  newRound(); render();
+});
+$("newTeamsBtn").addEventListener("click", () => { S = fresh(); render(); });
+
+/* ---------- The reveal and the award ----------
+   One timeline in seconds from the tap; pictures and sounds read the same constants.
+   A reply to a tap stays under 1.5 s and never blocks the next tap. */
+const NAMES = { 4: "Bullseye", 3: "Close", 2: "In range", 0: "Missed" };
+const T = { cover: .5, light: .45, lightDur: .15, ring: .5, ringDur: .45, pop: .6, popDur: .25, fly: .95, flyDur: .35, shake: .85, land: 1.3 };
+let revealToken = 0;
+function hitIndex(g, target) { return Math.max(0, Math.min(4, Math.floor((BAND * 2.5 - (g - target)) / BAND))); }
+function points(guess, target) { const d = Math.abs(guess - target); return d <= BAND / 2 ? 4 : d <= BAND * 1.5 ? 3 : d <= BAND * 2.5 ? 2 : 0; }
+function tipLocal() { return pt(S.ang, 96); }
+
+function reveal() {
+  stopTimer();
+  const g = val(S.ang), pts = points(g, S.target);
+  S.scores[S.turn] += pts;                          // only the line scores: no steals, no adjustments
+  S.last = { pts, hit: pts ? hitIndex(g, S.target) : null };
+  S.history.push({ team: S.turn, giver: giverName(S.turn), pair: S.pair, clue: S.clue.trim(), pts });
+  S.giver[S.turn]++;
+  S.phase = S.scores.some(s => s >= S.goal) ? "over" : "reveal";
+  S.animating = true;
+  const token = ++revealToken;
+  render();
+  playReveal(token);
+}
+function playReveal(token) {
+  const reduce = reduceMotion(), { pts, hit } = S.last, over = S.phase === "over";
+  // Sounds are scheduled on the audio clock from the same constants the pictures use.
+  Sound.clunk(0); Sound.shutter(.02);
+  if (pts) { Sound.glow(pts, T.light); Sound.pop(pts, T.pop); Sound.whoosh(T.fly); Sound.land(T.land); if (pts === 4) Sound.sparkle(T.ring); }
+  else { Sound.dud(T.pop); Sound.rattle(T.shake); }
+  if (over) Sound.fanfare(T.land + .35);
+  // Haptics have no audio clock; timers read the same constants, guarded by the round's token.
+  const later = (sec, kind) => setTimeout(() => { if (token === revealToken) Haptics.fire(kind); }, sec * 1000);
+  Haptics.fire("clunk");
+  later(T.pop, pts ? "notch" : "miss");
+  if (pts) later(T.land, pts === 4 ? "win" : "land");
+  if (over) later(T.land + .35, "win");
+
+  const chip = $("chip");
+  chip.className = `chip t${S.turn}` + (pts ? "" : " miss");
+  $("chipPts").textContent = pts ? `+${pts}` : "0";
+  $("chipWord").textContent = NAMES[pts];
+  const [lx, ly] = tipLocal();
+  $("ring").setAttribute("cx", lx); $("ring").setAttribute("cy", ly);
+  const from = new DOMPoint(lx, ly).matrixTransform(dial.getScreenCTM());
+  const box = document.querySelector(`#scores .score:nth-child(${S.turn + 1}) b`).getBoundingClientRect();
+  const to = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  const t0 = performance.now();
+  const frame = now => {
+    if (token !== revealToken) { chip.hidden = true; return; }
+    if (!S.animating) return;                      // already landed (by the fallback below)
+    const t = reduce ? T.land : (now - t0) / 1000;
+    setBands(clamp01((t - T.light) / T.lightDur), hit);
+    const rk = clamp01((t - T.ring) / T.ringDur);
+    $("ring").setAttribute("r", (6 + 30 * easeOut(rk)).toFixed(2));
+    $("ring").setAttribute("opacity", pts === 4 && rk > 0 && rk < 1 ? (.9 * (1 - rk)).toFixed(3) : 0);
+    if (t >= T.land) {
+      chip.hidden = true; S.animating = false; render();
+      if (pts) document.querySelector(`#scores .score:nth-child(${S.turn + 1}) b`)?.classList.add("bump");
+      return;
+    }
+    if (t < T.pop) chip.hidden = true;
+    else {
+      chip.hidden = false;
+      let s = backOut(clamp01((t - T.pop) / T.popDur)), x = from.x, y = from.y - 30, o = 1;
+      if (pts) { const e = easeIn(clamp01((t - T.fly) / T.flyDur)); x = lerp(x, to.x, e); y = lerp(y, to.y, e); s *= 1 - .55 * e; }
+      else { const k = clamp01((t - T.shake) / .25); x += Math.sin(k * Math.PI * 6) * 7 * (1 - k); o = 1 - clamp01((t - 1.1) / .2); }
+      chip.style.opacity = o;
+      chip.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${Math.max(0, s).toFixed(3)})`;
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  // Without animation frames (a backgrounded page) the award still lands on time.
+  setTimeout(() => frame(t0 + T.land * 1000 + 1), T.land * 1000 + 150);
+}
+
+/* ---------- Boot ---------- */
+function start(data) {
+  S = data && data.S && Array.isArray(data.S.history) ? data.S : fresh();
+  S.animating = false; S.spinning = false;   // anything interrupted by a page update simply lands
+  window.claude?.hot?.snapshot?.(() => ({ S }));
+  renderSoundBtn();
+  render();
+  if (S.phase === "guess") startTimer();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+
+</body>
+</html>

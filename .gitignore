@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Mac app build output (bash mac/build.sh)
+mac/build/
